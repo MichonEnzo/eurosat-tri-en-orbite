@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+code/data/brut/
+code/data/embeddings/
+code/data/*.parquet
+code/data/.verrou_test
+code/modeles/*.tflite
+code/modeles/*.npz
+mlruns/
+.ipynb_checkpoints/
