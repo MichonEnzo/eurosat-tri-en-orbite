@@ -1,0 +1,32 @@
+# Paramètres du pipeline -- lus par dvc.yaml et par chaque script.
+# Modifier une valeur ici => DVC ne relance que les étapes concernées.
+
+donnees:
+  racine_rgb: data/brut/EuroSAT_RGB   # sous-dossiers = classes, fichiers .jpg
+  racine_ms: data/brut/EuroSAT_MS     # sous-dossiers = classes, fichiers .tif (13 bandes)
+  echantillon: 0                      # 0 = tout ; >0 = N images par classe (CI, essais)
+
+decoupage:
+  mode: spatial                       # spatial | aleatoire
+  taille_bloc_deg: 0.5                # côté des blocs géographiques (degrés)
+  parts: [0.70, 0.15, 0.15]           # entrainement, validation, test
+  graine: 42
+  region_exclue: null                 # ex. [lon_min, lon_max, lat_min, lat_max] -> jeu "derive" (bonus M4)
+
+modele:
+  base: mobilenetv2                   # mobilenetv2 | efficientnetb0 | resnet50 (étape DL2)
+  couche: null                        # null = sortie finale ; ex. block_13_expand_relu (étape DL2)
+  taille: 96                          # 64 px agrandis à 96 (multiple de 32)
+  alpha: 1.0                          # MobileNetV2 seulement ; 0.35 = version réduite
+
+entrainement:
+  epoques: 60
+  patience: 6
+  lr: 0.001
+
+seuils:                               # contrôles bloquants de l'intégration continue (étape M3)
+  precision_min: 0.85                 # précision test (découpage spatial)
+  taille_int8_max_mo: 3.0             # base int8 embarquée
+  latence_max_ms: 80                  # médiane, carte de référence
+  taille_maj_max_ko: 64               # paquet de mise à jour envoyé au satellite
+  regression_max: 0.01                # baisse tolérée par rapport au modèle en production

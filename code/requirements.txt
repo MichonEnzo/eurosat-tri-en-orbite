@@ -1,0 +1,16 @@
+# Python 3.11 ou 3.12
+tensorflow>=2.16
+numpy
+pandas
+pyarrow
+pyyaml
+pillow
+rasterio
+pandera
+scikit-learn
+matplotlib
+dvc
+mlflow
+kaggle
+pytest
+# optionnel (LiteRT) : ai-edge-litert
