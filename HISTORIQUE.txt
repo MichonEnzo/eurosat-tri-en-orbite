@@ -1,0 +1,28 @@
+HISTORIQUE DU PROJET « Tri en orbite » (EuroSAT) -- journal chronologique du travail
+====================================================================================
+Format : date | étape | ce qui a été fait | fichiers | vérification | reste à faire par le groupe
+
+2026-12-02 | PRÉPARATION | Lecture du sujet (chap. 6, 8 h, 1 groupe de 5-6). Architecture : racine = README/JOURNAL/HISTORIQUE/docs ; code/ = tout ce que le sujet nomme « code/… » (params.yaml, dvc.yaml, scripts d1_…m4_…, bord/, tests/).
+2026-12-02 | D1 | d1_ingerer.py (manifeste SHA-256, clé « classe/fichier »), d1_comparer.py (manquants / en trop / contenu différent, code retour 1). | code/d1_*.py | compilé ; non exécuté sur données réelles (pas d'accès Kaggle/Zenodo) | lancer, trancher Kaggle vs Zenodo, noter la licence
+2026-12-02 | D2 | d2_catalogue.py (rasterio, CRS -> WGS84, NDVI, stats par bande), contrat.py (Pandera), d2_valider.py, tests de données. | code/d2_*.py contrat.py tests/test_donnees.py | tests de données OK (pytest) ; catalogue non exécuté (pas de GeoTIFF) | lancer, justifier 2 règles par vos observations
+2026-12-02 | D3 | d3_explorer.py : 5 figures + d3_exploration.json. 3 hypothèses proposées (H1-H3). | code/d3_explorer.py | compilé | commenter chaque figure (2 lignes), valider/réfuter H1-H3
+2026-12-02 | D4 | d4_decouper.py (blocs géographiques, tirage glouton par blocs, empreinte du test), d4_ecart.py (écart aléatoire vs spatial). | code/d4_*.py | test « un bloc = un seul jeu » OK ; exécution de bout en bout sur données SYNTHÉTIQUES OK | tester 0,1 / 0,5 / 2 degrés
+2026-12-02 | DL1 | dl1_embeddings.py (BASES, construire_base, cache PAR IMAGE), dl1_tete.py (Dense(10), confusion), bord/moteur.py. | code/dl1_*.py bord/moteur.py | test synthétique OK (cache « à calculer : 0 » au 2e passage ; 12 810 poids) | mesurer durées, interpréter la confusion
+           CORRECTION : bug Keras 3 découvert au test synthétique (compile(…, ["accuracy"]) passe en fait loss_weights) -> metrics=["accuracy"] partout.
+2026-12-02 | M1 | dvc.yaml, suivi.py (MLflow, désactivable), params.yaml, ci.yml. | code/dvc.yaml params.yaml suivi.py | non exécuté (dvc repro nécessite les données) | dvc init --subdir, dvc dag, dvc repro
+2026-12-02 | DL2 | dl2_comparer_bases.py ; poids de tête VÉRIFIÉS en construisant les modèles : 12 810 / 5 770 / 1 930 / 12 810 / 12 810 / 20 490. | code/dl2_comparer_bases.py | test synthétique OK sur les 6 configurations | lancer sur vrais embeddings, choisir la candidate
+2026-12-02 | DL3 | dl3_visualiser.py : PCA/t-SNE + silhouette, Grad-CAM (carte 3x3), 16 erreurs les plus confiantes. | code/dl3_visualiser.py | test synthétique OK | classer les erreurs sans corriger les étiquettes
+2026-12-02 | DL4 | dl4_courbe.py : transfert (cache) vs petit CNN de zéro, N variables. | code/dl4_courbe.py | test synthétique OK | lancer N = 5…250 x 2 répétitions, conclure sur le transfert négatif
+2026-12-02 | DL5 | dl5_finetuning.py (entraînement en 2 phases, tableau cumulatif). | code/dl5_finetuning.py | test synthétique OK | tester k = 10/20/40 et lr = 1e-3
+2026-12-02 | M2 | m2_exporter.py : int8 complet, calibration sur l'ENTRAÎNEMENT, précision via base int8 + tête NumPy. | code/m2_exporter.py | test synthétique OK (base 2,66 Mo) | exporter la candidate de DL2
+2026-12-02 | M3 | m3_paquet_maj.py (13,3 Kio), m3_controles.py, bord/inference_bord.py (installer, ombre, promouvoir, retour arrière), j2_mesure_test.py (verrou test). | code/m3_*.py bord/ j2_mesure_test.py | altération d'un octet refusée, base différente refusée, 2e mesure du test refusée ; pytest 18 OK | ajouter un contrôle (rappel minimal par classe)
+2026-12-02 | DL6 / M4 | dl6_multispectral.py (4 modes), m4_derive.py (PSI). | code/dl6_*.py m4_derive.py | dl6 : compilé SEULEMENT (rasterio absent) ; m4 : compilé | bonus, à tester sur vos données
+2026-12-02 | DOCUMENTS | README.md, JOURNAL.md (modèle), docs/rapport/D1…M4.md (réponses théoriques + [À COMPLÉTER]), plan du rapport final, fiche J2. | docs/ | -- | compléter avec VOS chiffres
+2026-12-03 | GITHUB | Dépôt MichonEnzo/eurosat-tri-en-orbite créé par l'utilisateur ; connecteur GitHub configuré (application OAuth personnelle) ; tous les fichiers poussés, un commit par étape.
+           Ajustement au passage : d4_decouper.py écrit désormais rapports/d4_carte_jeux.png (au lieu d'écraser d2_carte.png, sortie de l'étape DVC catalogue).
+           LIMITE : .github/workflows/ci.yml refusé par GitHub (le connecteur n'a pas la permission « workflow ») -> à ajouter à la main par l'interface web.
+
+Limites connues
+- Aucun chiffre EuroSAT réel n'a encore été produit : l'environnement de préparation n'a pas accès à Kaggle/Zenodo. Les tests synthétiques utilisent 400 images aléatoires et des poids non pré-entraînés (précision ≈ hasard, normal).
+- Les réponses marquées [À COMPLÉTER] dépendent de vos exécutions. Les questions orales individuelles sont à préparer par chaque étudiant.
+- Les diapositives (32, 37, 41…) ne sont pas dans le sujet : les points qui s'y réfèrent sont signalés « à confirmer ».
