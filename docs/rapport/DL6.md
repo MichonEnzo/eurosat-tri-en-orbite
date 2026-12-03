@@ -7,7 +7,10 @@ Comparer `rgb_ms`, `fausses_coul`, adaptateur 1×1 (13→3) et `zero`.
 
 ## Commandes
 ```bash
-for m in rgb_ms fausses_coul adaptateur zero; do python dl6_multispectral.py --mode $m --par-classe 300; done
+python dl6_multispectral.py --mode rgb_ms --par-classe 300
+python dl6_multispectral.py --mode fausses_coul --par-classe 300
+python dl6_multispectral.py --mode adaptateur --par-classe 300
+python dl6_multispectral.py --mode zero --par-classe 300
 # puis --par-classe 50
 ```
 

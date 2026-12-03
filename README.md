@@ -44,12 +44,56 @@ puis on met le modèle à jour avec un **paquet de quelques Kio** (la tête seul
 
 ## Installation
 
-```bash
-git clone https://github.com/MichonEnzo/eurosat-tri-en-orbite.git && cd eurosat-tri-en-orbite
-python -m venv .venv && source .venv/bin/activate     # Python 3.11 ou 3.12
+Une commande par ligne : à taper (ou coller) l'une après l'autre. Python 3.11 ou 3.12.
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/MichonEnzo/eurosat-tri-en-orbite.git
+cd eurosat-tri-en-orbite
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r code/requirements.txt
-cd code && dvc init --subdir                          # une fois (M1) ; le dépôt git est à la racine
+cd code
+dvc init --subdir
 ```
+
+Si `Activate.ps1` est refusé (« l'exécution de scripts est désactivée »), lancez une fois
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, puis recommencez. Avec l'invite de commandes classique (cmd),
+l'activation est `.venv\Scripts\activate.bat`.
+
+**Linux / macOS**
+
+```bash
+git clone https://github.com/MichonEnzo/eurosat-tri-en-orbite.git
+cd eurosat-tri-en-orbite
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r code/requirements.txt
+cd code
+dvc init --subdir
+```
+
+`dvc init --subdir` ne se fait qu'une fois (M1) : le dépôt git est à la racine, DVC vit dans `code/`.
+À chaque nouvelle session : réactiver l'environnement, puis `cd code`. Toutes les commandes ci-dessous se lancent depuis `code/`.
+
+## Données EuroSAT : où les mettre (et pourquoi pas sur GitHub)
+
+Les images **ne sont pas versionnées dans git** : la version multispectrale pèse environ 2 Go, au-delà de ce que GitHub accepte
+(100 Mo maximum par fichier), et `.gitignore` exclut déjà `code/data/brut/`. Chaque membre du groupe les place sur sa machine :
+
+```
+code/data/brut/
+├── kaggle/        ← copie Kaggle téléchargée par d1_ingerer.py --kaggle (étape D1)
+├── zenodo/        ← référence Zenodo (https://zenodo.org/record/7711810), archives décompressées ici (D1)
+├── EuroSAT_RGB/   ← copie retenue après D1 : 10 sous-dossiers (un par classe) de fichiers .jpg
+└── EuroSAT_MS/    ← copie retenue après D1 : 10 sous-dossiers (un par classe) de fichiers .tif à 13 bandes
+```
+
+Les deux derniers dossiers sont ceux que lit le pipeline (`params.yaml`, section `donnees`) : `EuroSAT_RGB/Forest/Forest_1.jpg`,
+`EuroSAT_MS/Forest/Forest_1.tif`, etc. Si une archive se décompresse avec un dossier intermédiaire, déplacez les 10 dossiers de classes
+pour retrouver exactement cette forme. Pour partager les données sans les télécharger plusieurs fois, le groupe peut utiliser un
+stockage distant DVC (`dvc add data/brut/EuroSAT_RGB data/brut/EuroSAT_MS`, puis `dvc remote add` et `dvc push`).
 
 ## Exécution pas à pas (depuis `code/`)
 
@@ -64,14 +108,29 @@ cd code && dvc init --subdir                          # une fois (M1) ; le dép�
 | DL3 | `python dl3_visualiser.py` | `dl3_projection.png`, `dl3_gradcam.png`, `dl3_erreurs.png`, `dl3.json` |
 | DL4 | `python dl4_courbe.py --n 5 10 25 50 100 250 --repetitions 2` | `dl4_courbe.png/json` |
 | DL5 | `python dl5_finetuning.py --k 20 --par-classe 300 --augmentation` | `rapports/dl5_finetuning.json` |
-| DL6 (bonus) | `for m in rgb_ms fausses_coul adaptateur zero; do python dl6_multispectral.py --mode $m --par-classe 300; done` | `dl6_multispectral.json` |
+| DL6 (bonus) | `python dl6_multispectral.py --mode rgb_ms --par-classe 300`, puis la même commande avec `--mode fausses_coul`, `--mode adaptateur`, `--mode zero` | `dl6_multispectral.json` |
 | M1 | `dvc dag` · `dvc repro` · `mlflow ui` | `dvc.lock`, essais MLflow |
 | M2 | `python m2_exporter.py` | `modeles/base_int8.tflite`, `rapports/export.json` |
 | J2 | `python j2_mesure_test.py --confirmer` (**une seule fois**) | `rapports/j2_test.json` |
-| M3 | `python m3_paquet_maj.py --version 1` · `python m3_controles.py --promouvoir` · `cd bord && python inference_bord.py --installer ../paquets/tete_v1.npz` … | `paquets/`, `production/` |
+| M3 | `python m3_paquet_maj.py --version 1` · `python m3_controles.py --promouvoir` · `cd bord` puis `python inference_bord.py --installer ../paquets/tete_v1.npz` … | `paquets/`, `production/` |
 | M4 (bonus) | renseigner `decoupage.region_exclue`, `dvc repro`, `python m4_derive.py` | `rapports/m4_derive.json` |
 
-Tests rapides, sans télécharger de poids : `POIDS_BASE=none MLFLOW_DESACTIVE=1 pytest -q tests/`.
+Tests rapides, sans télécharger de poids ImageNet (depuis `code/`) :
+
+```powershell
+# Windows (PowerShell)
+$env:POIDS_BASE = "none"
+$env:MLFLOW_DESACTIVE = "1"
+pytest -q tests/
+```
+
+```bash
+# Linux / macOS
+POIDS_BASE=none MLFLOW_DESACTIVE=1 pytest -q tests/
+```
+
+Dans PowerShell, une variable posée avec `$env:` reste active jusqu'à la fermeture du terminal : pour revenir aux poids ImageNet,
+lancez `Remove-Item Env:POIDS_BASE` ou ouvrez un nouveau terminal.
 
 ## Règles du projet (rappel du sujet)
 
