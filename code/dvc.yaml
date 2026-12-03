@@ -1,0 +1,62 @@
+# Pipeline « Tri en orbite » -- étape M1
+# dvc repro : relance uniquement les étapes dont une entrée a changé
+# dvc dag   : affiche le graphe des étapes
+stages:
+  catalogue:
+    cmd: python d2_catalogue.py
+    deps: [d2_catalogue.py, common.py, data/brut]
+    params: [donnees]
+    outs:
+      - data/catalogue.parquet
+      - rapports/d2_carte.png: {cache: false}
+  valider:
+    cmd: python d2_valider.py
+    deps: [d2_valider.py, contrat.py, data/catalogue.parquet]
+    outs:
+      - rapports/d2_validation.json: {cache: false}
+  explorer:
+    cmd: python d3_explorer.py
+    deps: [d3_explorer.py, data/catalogue.parquet]
+    metrics:
+      - rapports/d3_exploration.json: {cache: false}
+    plots:
+      - rapports/d3_effectifs.png: {cache: false}
+      - rapports/d3_signatures.png: {cache: false}
+      - rapports/d3_ndvi.png: {cache: false}
+      - rapports/d3_correlations.png: {cache: false}
+      - rapports/d3_exemples.png: {cache: false}
+  decouper:
+    cmd: python d4_decouper.py
+    deps: [d4_decouper.py, data/catalogue.parquet, rapports/d2_validation.json]  # n'avance que si le contrat est respecté
+    params: [decoupage]
+    outs:
+      - data/decoupage.parquet
+      - data/empreinte_test.txt: {cache: false}
+    metrics:
+      - rapports/d4_decoupage.json: {cache: false}
+    plots:
+      - rapports/d4_carte_jeux.png: {cache: false}
+  embeddings:
+    cmd: python dl1_embeddings.py
+    deps: [dl1_embeddings.py, bord/moteur.py, data/decoupage.parquet]
+    params: [modele]
+    outs:
+      - data/embeddings: {persist: true}   # cache conservé entre deux exécutions
+  tete:
+    cmd: python dl1_tete.py
+    deps: [dl1_tete.py, data/embeddings, data/decoupage.parquet]
+    params: [entrainement]
+    outs:
+      - modeles/tete.npz
+    metrics:
+      - rapports/metriques.json: {cache: false}
+    plots:
+      - rapports/confusion.png: {cache: false}
+  exporter:
+    cmd: python m2_exporter.py
+    deps: [m2_exporter.py, bord/moteur.py, modeles/tete.npz, data/decoupage.parquet]
+    params: [modele]
+    outs:
+      - modeles/base_int8.tflite
+    metrics:
+      - rapports/export.json: {cache: false}
