@@ -34,6 +34,17 @@ def resume(df):
             "doublons": doublons(df)}
 
 
+def repartition(df):
+    """Compte les fichiers par classe, préfixe du nom (avant le dernier « _ ») et extension."""
+    if df.empty:
+        return {}
+    nom = df["cle"].str.split("/").str[1]
+    ext = nom.str.extract(r"(\.[^.]+)$")[0].str.lower()
+    prefixe = nom.str.replace(r"_[^_]*$", "", regex=True)
+    cle = df["cle"].str.split("/").str[0] + " / " + prefixe + " / " + ext
+    return {k: int(v) for k, v in cle.value_counts().head(20).items()}
+
+
 def main(chemin_a, chemin_b):
     a, b = charger(chemin_a), charger(chemin_b)
     ra, rb = resume(a), resume(b)
@@ -51,7 +62,8 @@ def main(chemin_a, chemin_b):
                "contenu_different": int(len(differents)),
                "exemples_manquants": manquants["cle"].head(10).tolist(),
                "exemples_en_trop": en_trop["cle"].head(10).tolist(),
-               "exemples_differents": differents["cle"].head(10).tolist()}
+               "exemples_differents": differents["cle"].head(10).tolist(),
+               "repartition_en_trop": repartition(en_trop), "repartition_manquants": repartition(manquants)}
     rapport["conforme"] = bool(rapport["manquants_dans_a"] == rapport["en_trop_dans_a"] == rapport["contenu_different"] == 0
                                and ra["doublons"]["fichiers_en_trop"] == 0 and ra["hors_des_10_classes"] == 0)
     ecrire_json("rapports/d1_comparaison.json", rapport)
@@ -69,6 +81,12 @@ def main(chemin_a, chemin_b):
                         ("différents", rapport["exemples_differents"])]:
         if cles:
             print(f"  ex. {titre} : {', '.join(cles[:5])}")
+    for titre, rep in [("répartition des fichiers en trop", rapport["repartition_en_trop"]),
+                       ("répartition des fichiers manquants", rapport["repartition_manquants"])]:
+        if rep:
+            print(f"  {titre} (classe / préfixe du nom / extension : nombre) :")
+            for k, v in rep.items():
+                print(f"     {k} : {v}")
     print("CONFORME" if rapport["conforme"] else "NON CONFORME : détails dans rapports/d1_comparaison.json")
     sys.exit(0 if rapport["conforme"] else 1)
 

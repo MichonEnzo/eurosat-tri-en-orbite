@@ -13,10 +13,10 @@ Pilote · Copilote · Analyste données · Scribe · Gardien du test (le 6ᵉ é
 
 ## D1 – Ingestion vérifiée  (S1 0 h 30)
 - **Rôles** : pilote [ ] · copilote [ ] · analyste [ ] · scribe [ ] · gardien du test [ ]
-- **Commandes** : voir `docs/rapport/D1.md` (+ variantes essayées : [ ])
-- **Chiffres** : [ ]
-- **Figures** : [ ]
-- **Conclusion / hypothèses** : [ ]
+- **Commandes** : voir `docs/rapport/D1.md` ; référence = dossiers EuroSAT_RGB / EuroSAT_MS fournis (pas de téléchargement Zenodo)
+- **Chiffres** : Kaggle `apollo2506/eurosat-dataset` (CC0-1.0, 2,04 Go) : 54 597 fichiers (27 000 .jpg, 27 597 .tif). Référence : 54 000 (27 000 + 27 000). Manquants 0, contenu différent 0, **en trop 597** (`SeaLake/Bombay_….tif`), doublons 0.
+- **Figures** : aucune
+- **Conclusion / hypothèses** : copie Kaggle non conforme (597 GeoTIFF étrangers à EuroSAT, sans version RGB, qui gonfleraient SeaLake de 20 %) → on garde la référence fournie.
 - **Commit** : [ ]
 
 ## D2 – Catalogue et contrat  (S1 0 h 50)
