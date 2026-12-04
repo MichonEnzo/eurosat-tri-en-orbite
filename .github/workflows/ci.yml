@@ -32,8 +32,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Données (copie Kaggle choisie à l'étape D1)
         run: |
-          python d1_ingerer.py --kaggle "${{ vars.KAGGLE_EUROSAT }}" --dest data/brut
-          # adaptez si la copie choisie range autrement EuroSAT_RGB et EuroSAT_MS
+          python d1_ingerer.py --kaggle "${{ vars.KAGGLE_EUROSAT }}" --dest data/brut/kaggle --sortie data/manifeste_kaggle.parquet
+          python d1_ranger.py --source data/brut/kaggle
           dvc init --no-scm -f
       - name: Échantillon de 150 images par classe
         run: |

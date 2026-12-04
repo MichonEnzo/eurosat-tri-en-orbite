@@ -23,7 +23,7 @@ puis on met le modèle à jour avec un **paquet de quelques Kio** (la tête seul
     ├── dvc.yaml               ← pipeline reproductible (M1)
     ├── requirements.txt
     ├── common.py  contrat.py  suivi.py
-    ├── d1_ingerer.py d1_comparer.py              D1  ingestion vérifiée (SHA-256)
+    ├── d1_ingerer.py d1_comparer.py d1_ranger.py D1  ingestion vérifiée (SHA-256), rangement de la copie retenue
     ├── d2_catalogue.py d2_valider.py             D2  catalogue + contrat Pandera
     ├── d3_explorer.py                            D3  exploration
     ├── d4_decouper.py d4_ecart.py                D4  découpage spatial + écart mesuré
@@ -95,11 +95,61 @@ Les deux derniers dossiers sont ceux que lit le pipeline (`params.yaml`, section
 pour retrouver exactement cette forme. Pour partager les données sans les télécharger plusieurs fois, le groupe peut utiliser un
 stockage distant DVC (`dvc add data/brut/EuroSAT_RGB data/brut/EuroSAT_MS`, puis `dvc remote add` et `dvc push`).
 
+### Sources utilisées
+
+| Source | Identifiant | Contenu |
+|---|---|---|
+| Kaggle (copie non officielle, à vérifier en D1) | [`apollo2506/eurosat-dataset`](https://www.kaggle.com/datasets/apollo2506/eurosat-dataset) | images RGB et images à 13 bandes (« RGB and Bands images ») |
+| Zenodo (référence) | [record 7711810](https://zenodo.org/record/7711810) | `EuroSAT_RGB.zip` (≈ 90 Mo) et `EuroSAT_MS.zip` (≈ 2,2 Go) |
+
+### Étape D1 pas à pas (Windows PowerShell, depuis `code/`)
+
+**1. Clé Kaggle (une fois).** Sur kaggle.com : photo de profil → *Settings* → *API* → *Create New Token*. Le fichier `kaggle.json`
+téléchargé va dans `C:\Users\<vous>\.kaggle\kaggle.json` (sous Linux/macOS : `~/.kaggle/kaggle.json`). Ne le mettez jamais dans le dépôt.
+
+**2. Copie Kaggle : téléchargement et inventaire.**
+
+```powershell
+python d1_ingerer.py --kaggle apollo2506/eurosat-dataset --dest data/brut/kaggle --sortie data/manifeste_kaggle.parquet
+```
+
+Sans clé API, on peut aussi télécharger l'archive depuis la page Kaggle (*Download*), la décompresser dans `data/brut/kaggle`,
+puis lancer `python d1_ingerer.py --dossier data/brut/kaggle --sortie data/manifeste_kaggle.parquet`.
+
+**3. Référence Zenodo.** Téléchargez `EuroSAT_RGB.zip` et `EuroSAT_MS.zip` depuis https://zenodo.org/record/7711810 dans `data/brut/`, puis :
+
+```powershell
+Expand-Archive data/brut/EuroSAT_RGB.zip -DestinationPath data/brut/zenodo
+Expand-Archive data/brut/EuroSAT_MS.zip -DestinationPath data/brut/zenodo
+python d1_ingerer.py --dossier data/brut/zenodo --sortie data/manifeste_zenodo.parquet
+```
+
+**4. Comparaison.**
+
+```powershell
+python d1_comparer.py data/manifeste_kaggle.parquet data/manifeste_zenodo.parquet
+```
+
+**5. Ranger la copie retenue.** `d1_ranger.py` trouve tout seul, sous la source indiquée, le dossier des `.jpg` et celui des `.tif`
+(quels que soient leurs noms) et les copie dans `data/brut/EuroSAT_RGB` et `data/brut/EuroSAT_MS` :
+
+```powershell
+python d1_ranger.py --source data/brut/zenodo
+```
+
+(ou `--source data/brut/kaggle` si la copie Kaggle est retenue). Le script affiche le nombre d'images par classe : on attend
+27 000 images au total, de 2 000 à 3 000 par classe, pour chacune des deux versions. Ajoutez `--remplacer` pour refaire le rangement.
+Une fois les deux dossiers vérifiés, vous pouvez supprimer `data/brut/kaggle`, `data/brut/zenodo` et les `.zip` pour gagner de la place.
+
+**Intégration continue avec les vraies données (facultatif).** Pour activer le 2ᵉ job de `.github/workflows/ci.yml`, dans GitHub :
+*Settings* → *Secrets and variables* → *Actions*. Onglet *Variables* : `KAGGLE_EUROSAT` = `apollo2506/eurosat-dataset`.
+Onglet *Secrets* : `KAGGLE_USERNAME` et `KAGGLE_KEY` (les deux valeurs de votre `kaggle.json`).
+
 ## Exécution pas à pas (depuis `code/`)
 
 | Étape | Commandes | Sorties principales |
 |---|---|---|
-| D1 | `python d1_ingerer.py --kaggle <proprio>/<jeu> --dest data/brut/kaggle --sortie data/manifeste_kaggle.parquet`<br>`python d1_ingerer.py --dossier data/brut/zenodo --sortie data/manifeste_zenodo.parquet`<br>`python d1_comparer.py data/manifeste_kaggle.parquet data/manifeste_zenodo.parquet` | `rapports/d1_comparaison.json` |
+| D1 | voir « Étape D1 pas à pas » ci-dessus (copie Kaggle `apollo2506/eurosat-dataset` contre référence Zenodo) | `data/manifeste_*.parquet`, `rapports/d1_comparaison.json` |
 | D2 | `python d2_catalogue.py` · `python d2_valider.py` · `pytest -q tests/test_donnees.py` | `data/catalogue.parquet`, `rapports/d2_carte.png` |
 | D3 | `python d3_explorer.py` | `rapports/d3_*.png`, `d3_exploration.json` |
 | D4 | `python d4_decouper.py` (+ `d4_ecart.py` après DL1) | `data/decoupage.parquet`, `data/empreinte_test.txt` |
