@@ -8,7 +8,7 @@ import numpy as np
 import rasterio
 import tensorflow as tf
 
-from common import charger_params, chemin_ms, echantillon_par_classe, lire_decoupage
+from common import charger_params, chemin_ms, echantillon_par_classe, exiger_jeux, lire_decoupage, verifier_images
 from dl1_embeddings import BASES, construire_base
 from dl1_tete import IDX, entrainer_tete
 
@@ -35,9 +35,10 @@ def main():
     ap.add_argument("--epoques", type=int, default=20)
     a = ap.parse_args()
     p = charger_params(); m = p["modele"]; taille = m["taille"]
-    df = lire_decoupage()
+    df = lire_decoupage(); exiger_jeux(df)
     tr = echantillon_par_classe(df[df["jeu"] == "entrainement"], a.par_classe, 0)
     va = echantillon_par_classe(df[df["jeu"] == "validation"], a.n_val, 0)
+    verifier_images(p, tr["cle"].tolist() + va["cle"].tolist(), "ms")
     Xtr, Xva = lire_ms(p, tr["cle"]), lire_ms(p, va["cle"])
     ytr, yva = tr["classe"].map(IDX).to_numpy(), va["classe"].map(IDX).to_numpy()
     # Normalisation : statistiques calculées sur l'ENTRAÎNEMENT seul (aucune information de val/test)

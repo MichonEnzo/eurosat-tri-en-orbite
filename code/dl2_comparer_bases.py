@@ -3,7 +3,7 @@ import argparse
 import time
 
 from bord.moteur import BaseInt8, charger_rgb
-from common import charger_params, chemin_rgb, ecrire_json, echantillon_par_classe, graphiques, lire_decoupage
+from common import charger_params, chemin_rgb, ecrire_json, echantillon_par_classe, exiger_jeux, graphiques, lire_decoupage
 from dl1_embeddings import embeddings
 from dl1_tete import IDX, entrainer_tete
 from m2_exporter import exporter_int8
@@ -23,7 +23,7 @@ def main():
     ap.add_argument("--par-classe", type=int, default=0, help="0 = tout le découpage ; N = N images/classe")
     a = ap.parse_args()
     p = charger_params()
-    df = lire_decoupage()
+    df = lire_decoupage(); exiger_jeux(df)
     tr = echantillon_par_classe(df[df["jeu"] == "entrainement"], a.par_classe, 0)
     va = echantillon_par_classe(df[df["jeu"] == "validation"], a.par_classe, 0)
     ytr, yva = tr["classe"].map(IDX).to_numpy(), va["classe"].map(IDX).to_numpy()

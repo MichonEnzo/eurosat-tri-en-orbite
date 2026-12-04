@@ -6,7 +6,7 @@ import numpy as np
 import tensorflow as tf
 
 from bord.moteur import charger_rgb
-from common import charger_params, chemin_rgb, ecrire_json, echantillon_par_classe, graphiques, lire_decoupage
+from common import charger_params, chemin_rgb, ecrire_json, echantillon_par_classe, exiger_jeux, graphiques, lire_decoupage, verifier_images
 from dl1_embeddings import cfg_depuis_params, embeddings
 from dl1_tete import IDX, entrainer_tete
 
@@ -27,10 +27,11 @@ def main():
     ap.add_argument("--n-val", type=int, default=100, help="images de validation par classe")
     ap.add_argument("--epoques-zero", type=int, default=40)
     a = ap.parse_args()
-    p = charger_params(); cfg = cfg_depuis_params(p); df = lire_decoupage()
+    p = charger_params(); cfg = cfg_depuis_params(p); df = lire_decoupage(); exiger_jeux(df)
     va = echantillon_par_classe(df[df["jeu"] == "validation"], a.n_val, 0)
     yva = va["classe"].map(IDX).to_numpy()
     Xva_f = embeddings(cfg, va["cle"].tolist(), p, verbeux=False)
+    verifier_images(p, va["cle"].tolist(), "rgb")
     Xva_i = np.stack([charger_rgb(chemin_rgb(p, c), 64) for c in va["cle"]])
     e, res = p["entrainement"], []
     for n in a.n:

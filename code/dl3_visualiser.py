@@ -6,7 +6,7 @@ from sklearn.manifold import TSNE
 from sklearn.metrics import silhouette_score
 
 from bord.moteur import charger_rgb
-from common import CLASSES, charger_params, chemin_rgb, ecrire_json, graphiques, lire_decoupage
+from common import CLASSES, charger_params, chemin_rgb, ecrire_json, exiger, exiger_jeux, graphiques, lire_decoupage
 from dl1_embeddings import cfg_depuis_params, construire_base, embeddings
 from dl1_tete import IDX
 
@@ -29,7 +29,9 @@ def gradcam(base_carte, W, b, x, classe):
 def main():
     p = charger_params()
     cfg = cfg_depuis_params(p)
-    va = lire_decoupage().query("jeu == 'validation'").reset_index(drop=True)
+    exiger("modeles/tete.npz")
+    df = lire_decoupage(); exiger_jeux(df, ("validation",))
+    va = df.query("jeu == 'validation'").reset_index(drop=True)
     X = embeddings(cfg, va["cle"].tolist(), p, verbeux=False)
     y = va["classe"].map(IDX).to_numpy()
     d = np.load("modeles/tete.npz"); W, b = d["W"], d["b"]

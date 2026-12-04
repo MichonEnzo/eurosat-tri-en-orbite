@@ -1,8 +1,6 @@
 """D4/DL1 -- Écart de précision de validation : découpage au hasard contre découpage spatial.
 À lancer APRÈS dl1_embeddings.py (le cache est indépendant du découpage : rien à recalculer)."""
-import pandas as pd
-
-from common import DATA, charger_params, ecrire_json
+from common import charger_params, ecrire_json, lire_catalogue
 from d4_decouper import decouper
 from dl1_embeddings import cfg_depuis_params
 from dl1_tete import charger_xy, entrainer_tete
@@ -11,7 +9,7 @@ from dl1_tete import charger_xy, entrainer_tete
 def main():
     p = charger_params()
     cfg = cfg_depuis_params(p)
-    cat = pd.read_parquet(DATA / "catalogue.parquet")
+    cat = lire_catalogue()
     e, res = p["entrainement"], {}
     for mode in ["aleatoire", "spatial"]:
         df = decouper(cat, p, mode)

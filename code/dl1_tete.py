@@ -5,7 +5,7 @@ import numpy as np
 import tensorflow as tf
 from sklearn.metrics import confusion_matrix, f1_score
 
-from common import CLASSES, DATA, charger_params, ecrire_json, graphiques, lire_decoupage
+from common import CLASSES, DATA, charger_params, ecrire_json, exiger_jeux, graphiques, lire_decoupage
 from dl1_embeddings import cfg_depuis_params, cle_cache, embeddings
 from suivi import tracer
 
@@ -31,7 +31,7 @@ def entrainer_tete(Xtr, ytr, Xva, yva, lr, epoques, patience, graine=0):
 def main():
     p = charger_params()
     cfg = cfg_depuis_params(p)
-    df = lire_decoupage()
+    df = lire_decoupage(); exiger_jeux(df)
     Xtr, ytr, _ = charger_xy(df, "entrainement", cfg, p)
     Xva, yva, _ = charger_xy(df, "validation", cfg, p)
     e = p["entrainement"]

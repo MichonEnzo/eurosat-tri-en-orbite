@@ -6,7 +6,7 @@ import pathlib
 import numpy as np
 
 from bord.moteur import quantifier_tete
-from common import CLASSES, DATA, charger_params, ecrire_json, lire_json, sha256_fichier
+from common import CLASSES, DATA, charger_params, ecrire_json, exiger, lire_json, sha256_fichier
 
 
 def main():
@@ -15,6 +15,7 @@ def main():
     ap.add_argument("--tete", default="modeles/tete.npz")
     ap.add_argument("--base", default="modeles/base_int8.tflite")
     a = ap.parse_args()
+    exiger(a.tete, a.base)
     p = charger_params()
     d = np.load(a.tete)
     Wq, s, b = quantifier_tete(d["W"], d["b"])

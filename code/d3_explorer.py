@@ -1,15 +1,14 @@
 """D3 -- Explorer avant de modéliser : effectifs, signatures spectrales, NDVI, corrélations, exemples."""
 import itertools
 
-import pandas as pd
 from PIL import Image
 
-from common import BANDES, CLASSES, DATA, charger_params, chemin_rgb, ecrire_json, graphiques
+from common import BANDES, CLASSES, charger_params, chemin_rgb, ecrire_json, graphiques, lire_catalogue, verifier_images
 
 
 def main():
     p = charger_params()
-    df = pd.read_parquet(DATA / "catalogue.parquet")
+    df = lire_catalogue()
     plt = graphiques()
     cols = [f"moy_{b}" for b in BANDES]
 
@@ -27,7 +26,8 @@ def main():
 
     ordre = df.groupby("classe")["ndvi_med"].median().sort_values()
     fig, ax = plt.subplots(figsize=(9, 5))
-    ax.boxplot([df[df["classe"] == c]["ndvi_med"] for c in ordre.index], tick_labels=list(ordre.index))
+    ax.boxplot([df[df["classe"] == c]["ndvi_med"].dropna() for c in ordre.index])
+    ax.set_xticks(range(1, len(ordre) + 1)); ax.set_xticklabels(list(ordre.index))
     ax.tick_params(axis="x", rotation=60); ax.set_ylabel("NDVI médian par image")
     ax.set_title("NDVI par classe"); fig.tight_layout(); fig.savefig("rapports/d3_ndvi.png", dpi=120)
 
@@ -37,9 +37,14 @@ def main():
     ax.set_yticks(range(13)); ax.set_yticklabels(BANDES); fig.colorbar(im)
     ax.set_title("Corrélation entre bandes"); fig.tight_layout(); fig.savefig("rapports/d3_correlations.png", dpi=120)
 
+    exemples = {c: df[df["classe"] == c].sample(min(4, (df["classe"] == c).sum()), random_state=0)["cle"].tolist()
+                for c in CLASSES}
+    verifier_images(p, [k for v in exemples.values() for k in v], "rgb")
     fig, axes = plt.subplots(len(CLASSES), 4, figsize=(8, 20))
+    for ax in axes.ravel():
+        ax.axis("off")
     for i, c in enumerate(CLASSES):
-        for j, cle in enumerate(df[df["classe"] == c].sample(4, random_state=0)["cle"]):
+        for j, cle in enumerate(exemples[c]):
             axes[i, j].imshow(Image.open(chemin_rgb(p, cle))); axes[i, j].axis("off")
         axes[i, 0].set_title(c, fontsize=8, loc="left")
     fig.tight_layout(); fig.savefig("rapports/d3_exemples.png", dpi=100)
@@ -53,6 +58,7 @@ def main():
         "paires_bandes_les_plus_correlees": [{"paire": [a, b], "corr": float(r)} for r, a, b in paires]})
     print("rapport max/min des effectifs :", round(eff.max() / eff.min(), 2))
     print("NDVI médian croissant :", ", ".join(f"{k} ({v:.2f})" for k, v in ordre.items()))
+    print("-> rapports/d3_*.png, rapports/d3_exploration.json ; étape suivante : python d4_decouper.py")
 
 
 if __name__ == "__main__":

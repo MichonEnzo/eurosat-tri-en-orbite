@@ -23,6 +23,7 @@ puis on met le modèle à jour avec un **paquet de quelques Kio** (la tête seul
     ├── dvc.yaml               ← pipeline reproductible (M1)
     ├── requirements.txt
     ├── common.py  contrat.py  suivi.py
+    ├── diagnostic.py                             installation, données, avancement, prochaine commande
     ├── d1_ingerer.py d1_comparer.py d1_ranger.py D1  ingestion vérifiée (SHA-256) ; d1_ranger.py sert à la CI
     ├── d2_catalogue.py d2_valider.py             D2  catalogue + contrat Pandera
     ├── d3_explorer.py                            D3  exploration
@@ -136,6 +137,15 @@ rangés hors des 10 classes. Une fois la comparaison faite, `data/brut/kaggle` p
 **Intégration continue avec les vraies données (facultatif).** Pour activer le 2ᵉ job de `.github/workflows/ci.yml`, dans GitHub :
 *Settings* → *Secrets and variables* → *Actions*. Onglet *Variables* : `KAGGLE_EUROSAT` = `apollo2506/eurosat-dataset`.
 Onglet *Secrets* : `KAGGLE_USERNAME` et `KAGGLE_KEY` (les deux valeurs de votre `kaggle.json`).
+
+## En cas de problème : `python diagnostic.py`
+
+Depuis `code/`, `python diagnostic.py` vérifie en une fois l'installation (version de Python, bibliothèques, commande `dvc`),
+les données (dossiers trouvés, nombre d'images par version, correspondance RGB / 13 bandes), les étapes déjà faites, et affiche
+**la prochaine commande à lancer**. Chaque script vérifie aussi ses entrées avant de démarrer : s'il lui manque le résultat d'une
+étape précédente, il s'arrête en indiquant quelle commande lancer d'abord. Les dossiers d'images sont trouvés même s'il y a un dossier
+intermédiaire (par exemple `EuroSAT_MS/EuroSAT_MS/Forest/…`). En cas d'erreur inattendue, envoyez la sortie de `python diagnostic.py`
+avec le message d'erreur.
 
 ## Exécution pas à pas (depuis `code/`)
 

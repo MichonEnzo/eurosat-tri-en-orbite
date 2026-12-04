@@ -2,7 +2,9 @@
 import numpy as np
 import pandas as pd
 
-from common import CLASSES, DATA, charger_params, ecrire_json, graphiques, sha256_texte
+import sys
+
+from common import CLASSES, DATA, charger_params, ecrire_json, graphiques, lire_catalogue, lire_json, sha256_texte
 
 JEUX = ["entrainement", "validation", "test"]
 
@@ -47,7 +49,10 @@ def empreinte_test(df):
 
 def main():
     p = charger_params()
-    cat = pd.read_parquet(DATA / "catalogue.parquet")
+    cat = lire_catalogue()
+    if not lire_json("rapports/d2_validation.json")["conforme"]:
+        sys.exit("Le contrat de données (D2) est violé : corrigez les données ou le contrat, relancez "
+                 "python d2_valider.py, puis ce script. Détail : rapports/d2_validation.json")
     df = decouper(cat, p)
     df[["cle", "classe", "lon", "lat", "bloc", "jeu"]].to_parquet(DATA / "decoupage.parquet", index=False)
     emp = empreinte_test(df)
@@ -60,6 +65,9 @@ def main():
         "effectifs": eff.to_dict(orient="index"), "blocs_par_classe": blocs_par_classe})
     print(eff.to_string()); print("empreinte du test :", emp)
     print("blocs distincts par classe :", blocs_par_classe)
+    for j in JEUX:
+        if not (df["jeu"] == j).any():
+            print(f"Attention : le jeu « {j} » est vide (taille_bloc_deg trop grande ?)")
 
     plt = graphiques()
     fig, ax = plt.subplots(figsize=(8, 7))

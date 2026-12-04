@@ -38,6 +38,9 @@ def sauver(e):
 
 def installer(paquet):
     paquet = pathlib.Path(paquet)
+    for f in (paquet, paquet.with_suffix(".manifeste.json"), BASE):
+        if not f.exists():
+            sys.exit(f"Fichier introuvable : {f} (lancez m2_exporter.py puis m3_paquet_maj.py depuis code/).")
     man = json.loads(paquet.with_suffix(".manifeste.json").read_text())
     if sha256(paquet) != man["empreinte_paquet"]:
         sys.exit("REFUS : empreinte du paquet incorrecte (paquet corrompu ou modifié).")
@@ -58,6 +61,10 @@ def classer(dossier):
     e = etat()
     if not e["active"]:
         sys.exit("Aucune tête active : installez un paquet.")
+    if not BASE.exists():
+        sys.exit(f"Base int8 introuvable : {BASE} (lancez python m2_exporter.py depuis code/).")
+    if not pathlib.Path(dossier).is_dir():
+        sys.exit(f"Dossier d'images introuvable : {dossier}")
     base = BaseInt8(BASE)
     Wa, ba = charger_tete(TETES / f"tete_{e['active']}.npz")
     ombre = charger_tete(TETES / f"tete_{e['ombre']}.npz") if e["ombre"] else None

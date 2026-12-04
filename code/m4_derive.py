@@ -1,7 +1,7 @@
 """M4 (bonus) -- Détection de dérive sans étiquettes : indice PSI (confiance et sorties de la base)."""
 import numpy as np
 
-from common import charger_params, ecrire_json, lire_decoupage
+from common import charger_params, ecrire_json, exiger, lire_decoupage
 from dl1_embeddings import cfg_depuis_params, embeddings
 from dl1_tete import IDX
 
@@ -16,6 +16,7 @@ def psi(ref, nouv, bins=10):
 
 
 def main():
+    exiger("modeles/tete.npz")
     p = charger_params(); cfg = cfg_depuis_params(p); df = lire_decoupage()
     if not (df["jeu"] == "derive").any():
         raise SystemExit("Aucune image 'derive' : définissez decoupage.region_exclue puis relancez dvc repro.")

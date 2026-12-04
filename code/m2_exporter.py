@@ -8,7 +8,7 @@ import numpy as np
 import tensorflow as tf
 
 from bord.moteur import BaseInt8, charger_rgb, charger_tete, tete_numpy
-from common import charger_params, chemin_rgb, ecrire_json, lire_decoupage, lire_json
+from common import charger_params, chemin_rgb, ecrire_json, exiger, exiger_jeux, lire_decoupage, lire_json
 from dl1_embeddings import cfg_depuis_params, construire_base
 from suivi import tracer
 
@@ -48,7 +48,8 @@ def main():
     ap.add_argument("--n-eval", type=int, default=2000, help="images de validation pour mesurer la chaîne int8")
     ap.add_argument("--sortie", default="modeles/base_int8.tflite")
     a = ap.parse_args()
-    p = charger_params(); cfg = cfg_depuis_params(p); df = lire_decoupage()
+    exiger("modeles/tete.npz", "rapports/metriques.json")
+    p = charger_params(); cfg = cfg_depuis_params(p); df = lire_decoupage(); exiger_jeux(df)
     tr = df[df["jeu"] == "entrainement"]
     tr = tr.sample(min(a.n_calib, len(tr)), random_state=0)
     info = exporter_int8(cfg, tr["cle"].tolist(), a.sortie, p)

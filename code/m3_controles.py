@@ -18,7 +18,9 @@ def main():
     ex = lire_json("rapports/export.json")
     j2 = lire_json("rapports/j2_test.json") if pathlib.Path("rapports/j2_test.json").exists() else None
     paquets = sorted(glob.glob("paquets/tete_v*.npz"), key=lambda f: int(f.split("_v")[1].split(".")[0]))
-    taille_maj = pathlib.Path(paquets[-1]).stat().st_size / 1024 if paquets else float("inf")
+    if not paquets:
+        sys.exit("Aucun paquet de mise à jour : lancez d'abord python m3_paquet_maj.py --version 1")
+    taille_maj = pathlib.Path(paquets[-1]).stat().st_size / 1024
     if j2:
         acc, source = j2["precision_test_int8"], "test"
     else:

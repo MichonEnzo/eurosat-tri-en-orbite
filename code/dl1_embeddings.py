@@ -12,7 +12,7 @@ import numpy as np
 import tensorflow as tf
 
 from bord.moteur import charger_rgb
-from common import DATA, charger_params, chemin_rgb, ecrire_json, lire_decoupage
+from common import DATA, charger_params, chemin_rgb, ecrire_json, lire_decoupage, verifier_images
 
 POIDS_BASE = None if os.environ.get("POIDS_BASE", "imagenet") == "none" else "imagenet"
 
@@ -76,6 +76,7 @@ def embeddings(cfg, cles, p, lot=128, verbeux=True):
     if verbeux:
         print(f"à calculer : {len(manquants)}  (cache {f.name}, {len(connus)} déjà présents)")
     if manquants:
+        verifier_images(p, manquants, "rgb")
         base = construire_base(cfg["taille"], cfg["alpha"], cfg["nom"], cfg["couche"])
         t0 = time.time()
         for i in range(0, len(manquants), lot):
@@ -98,6 +99,7 @@ def main():
     p = charger_params()
     df = lire_decoupage()
     embeddings(cfg_depuis_params(p), df["cle"].tolist(), p)
+    print("étape suivante : python dl1_tete.py")
 
 
 if __name__ == "__main__":

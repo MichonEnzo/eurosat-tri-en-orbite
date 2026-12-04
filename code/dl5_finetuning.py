@@ -8,7 +8,7 @@ import numpy as np
 import tensorflow as tf
 
 from bord.moteur import charger_rgb
-from common import CLASSES, charger_params, chemin_rgb, echantillon_par_classe, lire_decoupage
+from common import CLASSES, charger_params, chemin_rgb, echantillon_par_classe, exiger, exiger_jeux, lire_decoupage, verifier_images
 from dl1_embeddings import BASES
 from dl1_tete import IDX
 
@@ -52,10 +52,12 @@ def main():
     a = ap.parse_args()
     p = charger_params(); m = p["modele"]
     cfg = {"nom": m["base"], "taille": m["taille"], "alpha": m["alpha"]}
-    df = lire_decoupage()
+    exiger("modeles/tete.npz")
+    df = lire_decoupage(); exiger_jeux(df)
     tr = echantillon_par_classe(df[df["jeu"] == "entrainement"], a.par_classe, 0)
     va = echantillon_par_classe(df[df["jeu"] == "validation"], a.n_val, 0)
     charger = lambda d: np.stack([charger_rgb(chemin_rgb(p, c), cfg["taille"]) for c in d["cle"]])
+    verifier_images(p, tr["cle"].tolist() + va["cle"].tolist(), "rgb")
     Xtr, Xva = charger(tr), charger(va)
     ytr, yva = tr["classe"].map(IDX).to_numpy(), va["classe"].map(IDX).to_numpy()
 

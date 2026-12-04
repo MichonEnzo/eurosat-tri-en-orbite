@@ -2,7 +2,7 @@
 import argparse
 
 from bord.moteur import BaseInt8, charger_tete
-from common import DATA, charger_params, consommer_verrou_test, ecrire_json, lire_decoupage
+from common import DATA, charger_params, consommer_verrou_test, ecrire_json, exiger, exiger_jeux, lire_decoupage
 from dl1_embeddings import cfg_depuis_params
 from dl1_tete import IDX
 from m2_exporter import chaine_bord
@@ -14,6 +14,8 @@ def main():
     a = ap.parse_args()
     if not a.confirmer:
         raise SystemExit("Ajoutez --confirmer : le test ne peut être mesuré qu'une seule fois.")
+    exiger("data/decoupage.parquet", "data/empreinte_test.txt", "modeles/tete.npz", "modeles/base_int8.tflite")
+    exiger_jeux(lire_decoupage(), ("test",))
     p = charger_params(); cfg = cfg_depuis_params(p)
     emp = (DATA / "empreinte_test.txt").read_text().strip()
     consommer_verrou_test({"empreinte_test": emp, "base": cfg["nom"], "couche": cfg["couche"]})
