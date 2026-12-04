@@ -6,6 +6,7 @@ On la calcule UNE fois par image et par configuration de base ; le cache est ind
 import hashlib
 import json
 import os
+import sys
 import time
 
 import numpy as np
@@ -15,6 +16,11 @@ from bord.moteur import charger_rgb
 from common import DATA, charger_params, chemin_rgb, ecrire_json, lire_decoupage, verifier_images
 
 POIDS_BASE = None if os.environ.get("POIDS_BASE", "imagenet") == "none" else "imagenet"
+if POIDS_BASE is None and "pytest" not in sys.modules:
+    print("\n" + "!" * 78 + "\nATTENTION : POIDS_BASE=none -> base SANS poids ImageNet (réglage réservé aux tests).\n"
+          "Les précisions obtenues seront au niveau du hasard. Pour revenir aux vrais poids :\n"
+          "  PowerShell : Remove-Item Env:POIDS_BASE      Linux/macOS : unset POIDS_BASE\n" + "!" * 78 + "\n",
+          file=sys.stderr)
 
 # Bases pré-entraînées sur ImageNet disponibles, avec LEUR prétraitement.
 # Chaque base attend ses images préparées comme à son entraînement :
