@@ -34,7 +34,7 @@ puis on met le modèle à jour avec un **paquet de quelques Kio** (la tête seul
     ├── dl4_courbe.py                             DL4 transfert contre zéro
     ├── dl5_finetuning.py                         DL5 fine-tuning partiel
     ├── dl6_multispectral.py                      DL6 (bonus) 13 bandes
-    ├── m2_exporter.py                            M2  quantification int8
+    ├── m2_exporter.py m2_tete_int8.py            M2  quantification int8 ; tête apprise sur la base int8
     ├── m3_paquet_maj.py m3_controles.py          M3  paquet « tête seule » + contrôles bloquants
     ├── j2_mesure_test.py                         J2  UNE seule mesure sur le test (verrou)
     ├── m4_derive.py                              M4  (bonus) dérive, PSI
@@ -163,6 +163,7 @@ avec le message d'erreur.
 | DL6 (bonus) | `python dl6_multispectral.py --mode rgb_ms --par-classe 300`, puis la même commande avec `--mode fausses_coul`, `--mode adaptateur`, `--mode zero` | `dl6_multispectral.json` |
 | M1 | `dvc dag` · `dvc repro` · `mlflow ui` | `dvc.lock`, essais MLflow |
 | M2 | `python m2_exporter.py` | `modeles/base_int8.tflite`, `rapports/export.json` |
+| M2 (correction) | `python m2_tete_int8.py` : tête apprise sur les caractéristiques de la base int8 | `modeles/tete_int8.npz`, `rapports/m2_tete_int8.json` |
 | J2 | `python j2_mesure_test.py --confirmer` (**une seule fois**) | `rapports/j2_test.json` |
 | M3 | `python m3_paquet_maj.py --version 1` · `python m3_controles.py --promouvoir` · `cd bord` puis `python inference_bord.py --installer ../paquets/tete_v1.npz` … | `paquets/`, `production/` |
 | M4 (bonus) | renseigner `decoupage.region_exclue`, `dvc repro`, `python m4_derive.py` | `rapports/m4_derive.json` |
