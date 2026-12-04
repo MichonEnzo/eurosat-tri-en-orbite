@@ -1,7 +1,7 @@
 """D1 -- Inventaire des fichiers d'EuroSAT avec leur empreinte SHA-256 (manifeste).
 
   python d1_ingerer.py --kaggle <proprietaire>/<jeu> --dest data/brut/kaggle --sortie data/manifeste_kaggle.parquet
-  python d1_ingerer.py --dossier data/brut/zenodo --sortie data/manifeste_zenodo.parquet
+  python d1_ingerer.py --dossier data/brut/EuroSAT_RGB data/brut/EuroSAT_MS --sortie data/manifeste_reference.parquet
 """
 import argparse
 import pathlib
@@ -31,21 +31,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kaggle", help="<proprietaire>/<jeu> (CLI kaggle configurée)")
     ap.add_argument("--dest", default="data/brut/kaggle")
-    ap.add_argument("--dossier", help="dossier déjà téléchargé à inventorier")
+    ap.add_argument("--dossier", nargs="+", help="un ou plusieurs dossiers déjà présents à inventorier")
     ap.add_argument("--sortie", default="data/manifeste.parquet")
     a = ap.parse_args()
-    dossier = a.dossier
+    dossiers = a.dossier or []
     if a.kaggle:
         pathlib.Path(a.dest).mkdir(parents=True, exist_ok=True)
         subprocess.run(["kaggle", "datasets", "download", "-d", a.kaggle, "-p", a.dest, "--unzip"], check=True)
-        dossier = a.dest
-    if not dossier:
+        dossiers = [a.dest]
+    if not dossiers:
         ap.error("donner --kaggle ou --dossier")
-    if not pathlib.Path(dossier).is_dir():
-        sys.exit(f"Dossier introuvable : {dossier} (téléchargez et décompressez d'abord les archives).")
-    df = inventaire(dossier)
+    for d in dossiers:
+        if not pathlib.Path(d).is_dir():
+            sys.exit(f"Dossier introuvable : {d}")
+    df = pd.concat([inventaire(d) for d in dossiers], ignore_index=True)
     if df.empty:
-        sys.exit(f"Aucun fichier .jpg ou .tif trouvé sous {dossier} : les archives sont-elles décompressées ?")
+        sys.exit(f"Aucun fichier .jpg ou .tif trouvé sous {', '.join(dossiers)} : les fichiers sont-ils décompressés ?")
     pathlib.Path(a.sortie).parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(a.sortie, index=False)
     print(f"{len(df)} fichiers inventoriés -> {a.sortie}")

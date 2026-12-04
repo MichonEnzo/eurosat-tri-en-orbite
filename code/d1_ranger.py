@@ -1,10 +1,9 @@
-"""D1 -- Range la copie retenue dans data/brut/EuroSAT_RGB et data/brut/EuroSAT_MS (chemins lus par params.yaml).
+"""D1 / CI -- Range une copie téléchargée dans data/brut/EuroSAT_RGB et data/brut/EuroSAT_MS (chemins lus par params.yaml).
 
 Les copies d'EuroSAT ne nomment pas leurs dossiers de la même façon (EuroSAT, EuroSAT_RGB, EuroSATallBands, 2750, ...).
 Ce script cherche, sous --source, le dossier dont les sous-dossiers de classes contiennent des .jpg (version RGB)
 et celui dont ils contiennent des .tif (version 13 bandes), puis les copie à l'endroit attendu.
 
-  python d1_ranger.py --source data/brut/zenodo
   python d1_ranger.py --source data/brut/kaggle --remplacer
 """
 import argparse
@@ -28,7 +27,7 @@ def trouver(source, extensions):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", required=True, help="dossier de la copie retenue (ex. data/brut/zenodo)")
+    ap.add_argument("--source", required=True, help="dossier de la copie retenue (ex. data/brut/kaggle)")
     ap.add_argument("--remplacer", action="store_true", help="remplace EuroSAT_RGB / EuroSAT_MS s'ils existent déjà")
     a = ap.parse_args()
     p = charger_params()

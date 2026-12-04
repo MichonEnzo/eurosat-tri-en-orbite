@@ -75,5 +75,5 @@ def main(chemin_a, chemin_b):
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        sys.exit("usage : python d1_comparer.py manifeste_kaggle.parquet manifeste_zenodo.parquet")
+        sys.exit("usage : python d1_comparer.py data/manifeste_kaggle.parquet data/manifeste_reference.parquet")
     main(sys.argv[1], sys.argv[2])
