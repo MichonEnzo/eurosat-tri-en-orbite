@@ -45,6 +45,7 @@ Format : date | étape | ce qui a été fait | fichiers | vérification | reste 
            M2 corrigé (m2_tete_int8.py, exécuté par le groupe) : précision de validation à bord 66,2 % -> 90,3 % (+24,1 points ; 1,9 point sous le float32), même taille de paquet.
            D4 : d4_ecart.py recalculé avec le cache ImageNet du groupe (le premier essai avait tourné avec POIDS_BASE=none) : hasard 92,4 %, spatial 92,2 %, écart 0,18 point (dans le bruit) ; fichier corrigé replacé dans rapports/.
            Restent à compléter par le groupe dans le rapport : noms, origine de la référence reçue par mail, essais taille_bloc_deg 0,1 et 2 ; valider le classement des 16 erreurs de DL3. | docs/Rapport_Tri_en_orbite.docx docs/rapport/D4.md | rendu PDF vérifié, validation du format OK, chiffres recoupés avec rapports/*.json | --
+2026-12-04 | RAPPORT FINAL | Version modifiée par le groupe retenue comme version de référence (docs/Rapport_Tri_en_orbite.docx) : noms des membres (Ahmed SFAXI, Hadrien LENON, Enzo MICHON, Wissal KERKOUR EL MIAD), origine de la référence (« fournie au groupe en complément du sujet du projet »), mention des essais 0,1° / 2° retirée. Reste du texte et figures inchangés. | docs/Rapport_Tri_en_orbite.docx | comparaison texte des deux versions : 3 modifications | --
 
 Limites connues
 - Aucun chiffre EuroSAT réel n'a encore été produit : l'environnement de préparation n'a pas accès à Kaggle/Zenodo. Les tests synthétiques utilisent 400 images aléatoires et des poids non pré-entraînés (précision ≈ hasard, normal).
