@@ -18,10 +18,13 @@ SCHEMA = pa.DataFrameSchema(
         "hauteur": pa.Column(int, pa.Check.eq(64)),
         "nb_bandes": pa.Column(int, pa.Check.eq(13)),
         "lon": pa.Column(float, pa.Check.in_range(-25, 45)),                  # Europe
-        "lat": pa.Column(float, pa.Check.in_range(30, 72)),
+        "lat": pa.Column(float, pa.Check.in_range(27, 72)),                  # 27 : îles Canaries (Espagne), cf. D2
         # --- règles ajoutées (D2 Q3) : à justifier par vos observations dans le journal ---
         "ndvi_med": pa.Column(float, pa.Check.in_range(-1, 1), nullable=False),   # NDVI défini sur [-1, 1]
         **COLS_MOY,
+        # Cirrus (B10) : bande d'absorption, quasi nulle au sol (médiane 11, max 156 sur EuroSAT). Une valeur forte
+        # signale un mauvais ordre des bandes (ex. SWIR lu comme B10) ou un fichier corrompu.
+        "moy_B10": pa.Column(float, [pa.Check.ge(0), pa.Check.le(500)], nullable=False),
     },
     checks=[pa.Check(lambda df: (df["moy_B08"] > 0).all(),
                      error="image proche IR nulle (fichier corrompu ?)")],

@@ -13,8 +13,10 @@ python dl1_tete.py          # -> modeles/tete.npz, rapports/metriques.json, conf
 ```
 
 ## Résultats
-- Durée du cache : `data/embeddings/meta.json` ; durée de la tête : `metriques.json`
-- Précision de validation (spatial) : [À COMPLÉTER] ; (aléatoire) : [À COMPLÉTER]
+- **Cache des caractéristiques** (MobileNetV2 ImageNet, entrée 96 × 96, CPU) : 27 000 images calculées en **52,3 s (1,9 ms/image)** au
+  premier passage ; au second passage : « à calculer : 0 » (27 000 déjà présentes, aucun recalcul). Clé du cache : `2871e4112a`.
+- Durée d'entraînement de la tête : [À COMPLÉTER depuis `rapports/metriques.json`]
+- Précision de validation (spatial) : [À COMPLÉTER] ; (aléatoire, via `d4_ecart.py`) : [À COMPLÉTER]
 - Tête : 10 × (1 280 + 1) = 12 810 poids
 
 ## Réponses aux questions

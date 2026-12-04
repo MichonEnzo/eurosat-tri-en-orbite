@@ -10,7 +10,12 @@ import yaml
 
 CLASSES = ["AnnualCrop", "Forest", "HerbaceousVegetation", "Highway", "Industrial",
            "Pasture", "PermanentCrop", "Residential", "River", "SeaLake"]
-BANDES = ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B08A", "B09", "B10", "B11", "B12"]
+# Ordre des 13 couches DANS LES FICHIERS GeoTIFF d'EuroSAT_MS (vérifié sur les données, D2/D3) : B8A est la DERNIÈRE couche.
+# Preuves : la couche 10 vaut ~11 en médiane (cirrus B10, quasi nul) ; la couche 13 est corrélée à 0,998 avec B08
+# (proche infrarouge étroit B8A). Le tableau du sujet (B8A en 9e position) ne correspond pas à l'ordre des fichiers.
+BANDES = ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B09", "B10", "B11", "B12", "B08A"]
+# Ordre des longueurs d'onde, pour les figures
+ORDRE_SPECTRAL = ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B08A", "B09", "B10", "B11", "B12"]
 IDX_B04, IDX_B08 = 3, 7
 RAPPORTS = pathlib.Path("rapports")
 DATA = pathlib.Path("data")

@@ -3,7 +3,7 @@ import itertools
 
 from PIL import Image
 
-from common import BANDES, CLASSES, charger_params, chemin_rgb, ecrire_json, graphiques, lire_catalogue, verifier_images
+from common import CLASSES, ORDRE_SPECTRAL as BANDES, charger_params, chemin_rgb, ecrire_json, graphiques, lire_catalogue, verifier_images
 
 
 def main():
