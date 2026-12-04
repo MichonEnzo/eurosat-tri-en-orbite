@@ -6,6 +6,7 @@
 import argparse
 import pathlib
 import subprocess
+import sys
 
 import pandas as pd
 
@@ -40,7 +41,11 @@ def main():
         dossier = a.dest
     if not dossier:
         ap.error("donner --kaggle ou --dossier")
+    if not pathlib.Path(dossier).is_dir():
+        sys.exit(f"Dossier introuvable : {dossier} (téléchargez et décompressez d'abord les archives).")
     df = inventaire(dossier)
+    if df.empty:
+        sys.exit(f"Aucun fichier .jpg ou .tif trouvé sous {dossier} : les archives sont-elles décompressées ?")
     pathlib.Path(a.sortie).parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(a.sortie, index=False)
     print(f"{len(df)} fichiers inventoriés -> {a.sortie}")
